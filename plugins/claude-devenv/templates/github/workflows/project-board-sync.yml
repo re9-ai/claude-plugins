@@ -1,0 +1,98 @@
+name: Project Board Sync
+
+# Keeps the GitHub Projects v2 board in sync with issue/PR state.
+# Board and field IDs are read from repository variables (set by setup-board.sh).
+#
+# Status mapping:
+#   issue closed                         → Done
+#   req:done                             → Done
+#   req:in-beta | req:in-qa | review     → In Review
+#   req:in-dev  | in-progress            → In Progress
+#   req:in-spec | req:approved           → Ready
+#   req:pending-review                   → Backlog
+#   PR merged                            → Done
+#   PR open, non-draft                   → In Review
+#   PR open, draft                       → In Progress
+
+on:
+  issues:
+    types: [labeled, unlabeled, closed, reopened]
+  pull_request:
+    types: [opened, closed, converted_to_draft, ready_for_review, review_requested]
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.ORG_PAT }}
+          script: |
+            const PROJECT_ID = '${{ vars.PROJECT_BOARD_ID }}';
+            const FIELD_ID   = '${{ vars.PROJECT_STATUS_FIELD_ID }}';
+            const STATUS = {
+              backlog:     '${{ vars.STATUS_BACKLOG_ID }}',
+              ready:       '${{ vars.STATUS_READY_ID }}',
+              in_progress: '${{ vars.STATUS_IN_PROGRESS_ID }}',
+              in_review:   '${{ vars.STATUS_IN_REVIEW_ID }}',
+              done:        '${{ vars.STATUS_DONE_ID }}',
+            };
+
+            const isIssue = !!context.payload.issue;
+            const isPR    = !!context.payload.pull_request;
+            let contentId, targetStatus;
+
+            if (isIssue) {
+              const issue  = context.payload.issue;
+              contentId    = issue.node_id;
+              const labels = issue.labels.map(l => l.name);
+
+              if (issue.state === 'closed')                    targetStatus = STATUS.done;
+              else if (labels.includes('req:done'))            targetStatus = STATUS.done;
+              else if (
+                labels.includes('req:in-beta') ||
+                labels.includes('req:in-qa')   ||
+                labels.includes('review'))                     targetStatus = STATUS.in_review;
+              else if (
+                labels.includes('req:in-dev') ||
+                labels.includes('in-progress'))                targetStatus = STATUS.in_progress;
+              else if (
+                labels.includes('req:in-spec') ||
+                labels.includes('req:approved'))               targetStatus = STATUS.ready;
+              else if (labels.includes('req:pending-review'))  targetStatus = STATUS.backlog;
+              else {
+                core.info('No recognized lifecycle label — skipping');
+                return;
+              }
+            } else if (isPR) {
+              const pr  = context.payload.pull_request;
+              contentId = pr.node_id;
+              if (pr.merged)                           targetStatus = STATUS.done;
+              else if (pr.state === 'closed')          { core.info('PR closed without merge — skip'); return; }
+              else if (pr.draft)                       targetStatus = STATUS.in_progress;
+              else                                     targetStatus = STATUS.in_review;
+            } else {
+              return;
+            }
+
+            const addResult = await github.graphql(`
+              mutation($projectId:ID!, $contentId:ID!) {
+                addProjectV2ItemById(input:{projectId:$projectId, contentId:$contentId}) {
+                  item { id }
+                }
+              }`, { projectId: PROJECT_ID, contentId });
+
+            const itemId = addResult.addProjectV2ItemById.item.id;
+
+            await github.graphql(`
+              mutation($projectId:ID!, $itemId:ID!, $fieldId:ID!, $optionId:String!) {
+                updateProjectV2ItemFieldValue(input:{
+                  projectId:$projectId, itemId:$itemId, fieldId:$fieldId,
+                  value:{singleSelectOptionId:$optionId}
+                }) { projectV2Item { id } }
+              }`, { projectId: PROJECT_ID, itemId, fieldId: FIELD_ID, optionId: targetStatus });
+
+            core.info(`Board item ${itemId} → ${targetStatus}`);

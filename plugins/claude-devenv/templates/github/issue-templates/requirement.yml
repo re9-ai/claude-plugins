@@ -1,0 +1,75 @@
+name: "Requirement"
+description: "Submit a new product requirement via the intake pipeline"
+title: "[REQ] "
+labels:
+  - "type:requirement"
+  - "req:pending-review"
+  - "needs:triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Requirement Intake
+        Fill in as much detail as possible — incomplete requirements will be returned for clarification.
+
+  - type: textarea
+    id: user_story
+    attributes:
+      label: "User story"
+      description: "Format: As a [persona], I want [action], so that [benefit]"
+      placeholder: |
+        As a [persona],
+        I want [action],
+        so that [benefit].
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Problem / context"
+      description: "What pain or need motivates this requirement?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: "Acceptance criteria"
+      description: "List each criterion as a verifiable checkable statement."
+      placeholder: |
+        - [ ] Given ..., when ..., then ...
+        - [ ] Given ..., when ..., then ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: "Priority"
+      options:
+        - "High — significant impact, current sprint"
+        - "Medium — planned, next sprint"
+        - "Low — nice-to-have, backlog"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: "Product area"
+      description: "CUSTOMIZE: replace these options with your actual product areas"
+      options:
+        - "[CUSTOMIZE: product area 1]"
+        - "[CUSTOMIZE: product area 2]"
+        - "[CUSTOMIZE: product area 3]"
+        - "Infrastructure / DevOps"
+        - "Other"
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: "Additional notes"
+      description: "Screenshots, links, or anything else relevant"

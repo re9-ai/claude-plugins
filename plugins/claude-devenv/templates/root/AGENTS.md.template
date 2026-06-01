@@ -1,0 +1,45 @@
+# AGENTS.md — {{PROJECT}}
+
+Universal context for all AI tools working in this repository.
+This file is read by Claude Code, GitHub Copilot, and any other AI assistant.
+
+## What This Project Does
+
+[CUSTOMIZE: 2-3 sentences]
+
+## Repository Layout
+
+```
+[CUSTOMIZE: key directories and what they contain]
+```
+
+## Development Workflow
+
+1. Every change starts with a GitHub Issue in `{{ORG}}/{{REPO}}`
+2. Branches: `feat/#N-<slug>` or `fix/#N-<slug>`
+3. All commits include `Refs #N` (intermediate) or `Closes #N` (final)
+4. PRs are reviewed before merge — no direct push to `main`
+
+## Tech Stack
+
+- Backend: {{BACKEND_LANGS}}
+- Frontend: {{FRONTEND}}
+- Infra: {{INFRA}}
+- Package managers: {{JS_PM}} (JS), {{PYTHON_PM}} (Python)
+
+## Key Constraints
+
+- [CUSTOMIZE: non-obvious constraints that every agent must know — e.g., "monetary values in cents", "all dates UTC", "Portuguese (pt-BR) user-facing strings"]
+
+## Agent Roster
+
+[CUSTOMIZE: list each agent name and one-line responsibility]
+
+| Agent | Responsibility |
+|---|---|
+| orchestrator | Architecture, coordination |
+| pm | Requirements, GitHub Issues |
+| backend | {{BACKEND_LANGS}} implementation |
+| devops | Infrastructure, CI/CD |
+| qa | Tests, quality |
+| docs | Documentation, ADRs |

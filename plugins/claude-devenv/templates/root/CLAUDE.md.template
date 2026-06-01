@@ -1,0 +1,62 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code when working in this repository.
+
+## What Is {{PROJECT}}
+
+[CUSTOMIZE: 2-3 sentences on what the project does and who it's for]
+
+## Project Structure
+
+```
+[CUSTOMIZE: directory tree with one-line descriptions]
+```
+
+## Local Development
+
+```bash
+[CUSTOMIZE: how to start the project locally]
+```
+
+Prerequisites: [CUSTOMIZE: tools, env vars needed]
+
+## SDLC
+
+All work follows a GitHub-first workflow:
+
+1. **Plan** — run `/plan` to create a GitHub Issue before any code is written
+2. **Start** — run `/start <N>` to mark the issue in-progress and set up context
+3. **Implement** — all commits include `Refs #<N>` (intermediate) or `Closes #<N>` (final)
+4. **Review** — run `/review` before opening a PR
+5. **Done** — run `/done <N>` to verify and close the issue
+
+## Technology Conventions
+
+[CUSTOMIZE: language-specific rules — package managers, linters, formatters, test frameworks]
+
+## Agent Team
+
+| Agent | Domain | When to use |
+|---|---|---|
+| orchestrator | Architecture, cross-cutting | Default when scope is unclear |
+| pm | GitHub Issues, backlog | Before any implementation starts |
+| backend | [CUSTOMIZE] | Backend implementation |
+| frontend | [CUSTOMIZE] | Frontend implementation |
+| devops | Infrastructure, CI/CD | Infra changes, deployment |
+| qa | Tests, quality gates | Test coverage, pre-deploy checks |
+| docs | READMEs, ADRs, changelogs | Documentation |
+| sdlc | Process auditing | SDLC health checks |
+
+## Custom Commands
+
+| Command | Purpose |
+|---|---|
+| `/plan` | Create a GitHub Issue before starting work |
+| `/start <N>` | Begin work on an issue |
+| `/review` | Pre-commit code review |
+| `/done <N>` | Close a completed issue |
+| `/standup` | Daily status report |
+| `/done-session` | Capture session handoff notes |
+| `/changelog` | Generate release notes from closed issues |
+| `/hotfix` | Emergency fix workflow |
+| `/deploy-check` | Pre-deployment readiness checklist |

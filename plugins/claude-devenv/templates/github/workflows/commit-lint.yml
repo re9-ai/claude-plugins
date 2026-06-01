@@ -1,0 +1,40 @@
+name: Commit Lint
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  commitlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check commit messages
+        run: |
+          set -euo pipefail
+          ERRORS=0
+          BASE=${{ github.event.pull_request.base.sha }}
+          HEAD=${{ github.event.pull_request.head.sha }}
+
+          git log --format="%H %s" "$BASE".."$HEAD" | while read -r sha subject; do
+            [[ "$subject" == Merge* ]] && continue
+            [[ "$subject" == Revert* ]] && continue
+
+            if ! echo "$subject" | grep -qE \
+              '^(feat|fix|chore|docs|refactor|test|ci|ops|style|perf|build|revert)(\([a-z0-9_-]+\))?: .+'; then
+              echo "ERROR: $sha — not conventional commit format: $subject"
+              ERRORS=$((ERRORS + 1))
+            fi
+
+            BODY=$(git log -1 --format="%B" "$sha")
+            if ! echo "$BODY" | grep -qE '(Refs|Closes|Fixes) #[0-9]+'; then
+              if ! echo "$subject" | grep -qE '^(chore\(release\)|chore\(deps\))'; then
+                echo "WARN: $sha — no issue reference: $subject"
+              fi
+            fi
+          done
+
+          [ "$ERRORS" -gt 0 ] && exit 1 || echo "All commits valid."

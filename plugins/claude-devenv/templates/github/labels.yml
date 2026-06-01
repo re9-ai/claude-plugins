@@ -1,0 +1,184 @@
+# Canonical label set for {{PROJECT}}.
+# Synced to all repos via .github/workflows/label-sync.yml (EndBug/label-sync@v2).
+# Edit here; the workflow propagates changes to every repo in label-sync-repos.txt.
+
+# ─── Type ─────────────────────────────────────────────────────────────────────
+- name: feature
+  color: "0075ca"
+  description: New feature or request
+
+- name: bug
+  color: "d73a4a"
+  description: Something isn't working
+
+- name: tech-debt
+  color: "e4e669"
+  description: Refactoring or internal improvement with no user-facing change
+
+- name: docs
+  color: "0052cc"
+  description: Documentation only change
+
+- name: infra
+  color: "f9a825"
+  description: Infrastructure, CI/CD, or DevOps change
+
+- name: research
+  color: "7057ff"
+  description: Investigation or spike — no deliverable yet
+
+- name: security
+  color: "b60205"
+  description: Security vulnerability or hardening
+
+- name: devex
+  color: "7057ff"
+  description: Developer experience improvement
+
+# ─── Status ───────────────────────────────────────────────────────────────────
+- name: planned
+  color: "ededed"
+  description: Accepted and scheduled for a future sprint
+
+- name: in-progress
+  color: "fbca04"
+  description: Actively being worked on
+
+- name: review
+  color: "0075ca"
+  description: PR open and awaiting review
+
+- name: "needs:review"
+  color: "e4e669"
+  description: Requires a human review before merge
+
+- name: "needs:triage"
+  color: "cccccc"
+  description: Needs initial triage by the team
+
+- name: blocked
+  color: "d73a4a"
+  description: Blocked by another issue or external dependency
+
+- name: stale
+  color: "cccccc"
+  description: No activity for 30+ days
+
+# ─── Agent routing ────────────────────────────────────────────────────────────
+# CUSTOMIZE: replace with your actual agent names from Step 2 of /setup-devenv
+- name: "auto:orchestrator"
+  color: "767676"
+  description: Auto-routed to orchestrator agent
+
+- name: "auto:pm"
+  color: "767676"
+  description: Auto-routed to pm agent
+
+- name: "auto:backend"
+  color: "767676"
+  description: Auto-routed to backend agent
+
+- name: "auto:frontend"
+  color: "767676"
+  description: Auto-routed to frontend agent
+
+- name: "auto:devops"
+  color: "767676"
+  description: Auto-routed to devops agent
+
+- name: "auto:qa"
+  color: "767676"
+  description: Auto-routed to qa agent
+
+# ─── Priority ─────────────────────────────────────────────────────────────────
+- name: "priority:critical"
+  color: "b60205"
+  description: Must be fixed immediately — production impact or data loss risk
+
+- name: "priority:high"
+  color: "e4512b"
+  description: Significant impact; should be in the current sprint
+
+- name: "priority:medium"
+  color: "fbca04"
+  description: Normal priority; should be in the next sprint
+
+- name: "priority:low"
+  color: "cccccc"
+  description: Nice-to-have; schedule when capacity allows
+
+# ─── Dependencies ─────────────────────────────────────────────────────────────
+- name: dependencies
+  color: "0075ca"
+  description: Dependency update (managed by Renovate)
+
+- name: "dependencies:major"
+  color: "e4512b"
+  description: Major version bump — requires manual validation
+
+- name: pinned-lib
+  color: "cccccc"
+  description: Pinned library update — extra care required
+
+# ─── Environment ──────────────────────────────────────────────────────────────
+- name: "env:dev"
+  color: "0e8a16"
+  description: Development environment
+
+- name: "env:staging"
+  color: "f9a825"
+  description: Staging environment
+
+- name: "env:prod"
+  color: "b60205"
+  description: Production environment
+
+# ─── Requirement lifecycle (include if requirement_pipeline = true) ───────────
+- name: "req:intake"
+  color: "c5def5"
+  description: Requirement being collected
+
+- name: "req:pending-review"
+  color: "fef2c0"
+  description: Requirement formed — awaiting owner approval
+
+- name: "req:approved"
+  color: "0e8a16"
+  description: Approved — ready to enter spec-driven pipeline
+
+- name: "req:rejected"
+  color: "d73a4a"
+  description: Rejected — closed without implementation
+
+- name: "req:in-spec"
+  color: "bfd4f2"
+  description: Spec being written
+
+- name: "req:in-dev"
+  color: "fbca04"
+  description: Implementation in progress
+
+- name: "req:in-qa"
+  color: "e4e669"
+  description: In QA — validating acceptance criteria
+
+- name: "req:done"
+  color: "0e8a16"
+  description: Delivered to production
+
+- name: "type:requirement"
+  color: "c5def5"
+  description: Originated from a requirement intake session
+
+# ─── Special ──────────────────────────────────────────────────────────────────
+- name: devenv-update
+  color: "7057ff"
+  description: claude-devenv plugin update available
+
+- name: INCIDENT
+  color: "b60205"
+  description: Active production incident
+
+- name: pinned
+  color: "ffd700"
+  description: Issue pinned to the top of the issue list

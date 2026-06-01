@@ -1,0 +1,65 @@
+name: Claude AI Review
+
+on:
+  pull_request:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+jobs:
+  review:
+    if: |
+      (github.event_name == 'pull_request' && github.event.label.name == 'ai-review') ||
+      (github.event_name == 'issue_comment' &&
+       github.event.issue.pull_request != null &&
+       contains(github.event.comment.body, '/review'))
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get PR diff
+        run: |
+          git diff origin/${{ github.base_ref }}...HEAD > /tmp/diff-full.txt
+          git diff origin/${{ github.base_ref }}...HEAD --stat > /tmp/diff-stat.txt
+
+      - name: Run Claude review
+        id: claude_review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          DIFF=$(head -c 8000 /tmp/diff-full.txt)
+          STAT=$(cat /tmp/diff-stat.txt)
+
+          REVIEW=$(curl -sf https://api.anthropic.com/v1/messages \
+            -H "x-api-key: $ANTHROPIC_API_KEY" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "content-type: application/json" \
+            -d "{
+              \"model\": \"claude-sonnet-4-6\",
+              \"max_tokens\": 1024,
+              \"system\": \"You are {{OWNER}}, tech lead of {{PROJECT}}. Review this PR diff for: (1) missing issue references, (2) security concerns, (3) API contract changes without spec updates, (4) test coverage gaps. Be concise. Use markdown. Max 400 words.\",
+              \"messages\": [{
+                \"role\": \"user\",
+                \"content\": \"PR diff summary:\\n${STAT}\\n\\nFull diff (truncated):\\n${DIFF}\"
+              }]
+            }" | jq -r '.content[0].text')
+
+          echo "review<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$REVIEW" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+
+      - name: Post review comment
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          issue-number: ${{ github.event.pull_request.number || github.event.issue.number }}
+          body: |
+            ## Automated Review — {{PROJECT}}
+
+            ${{ steps.claude_review.outputs.review }}
+
+            ---
+            *Triggered by `ai-review` label or `/review` comment. Model: claude-sonnet-4-6*

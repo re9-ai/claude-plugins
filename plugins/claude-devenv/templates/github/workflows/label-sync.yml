@@ -1,0 +1,30 @@
+name: Sync Labels
+
+# Syncs labels.yml to all repos listed in label-sync-repos.txt.
+# Fires when labels.yml changes on main, or manually.
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/labels.yml']
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read repo list
+        id: repos
+        run: |
+          REPOS=$(grep -v '^#' .github/label-sync-repos.txt | tr '\n' '\n' | paste -sd ',' -)
+          echo "list=${REPOS}" >> "$GITHUB_OUTPUT"
+
+      - uses: EndBug/label-sync@v2
+        with:
+          config-file: .github/labels.yml
+          delete-other-labels: false
+          token: ${{ secrets.ORG_PAT }}
+          repos: |
+            ${{ steps.repos.outputs.list }}

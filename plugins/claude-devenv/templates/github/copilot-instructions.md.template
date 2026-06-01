@@ -1,0 +1,30 @@
+# GitHub Copilot Instructions — {{PROJECT}}
+
+## Project Context
+
+{{PROJECT}} is [CUSTOMIZE: 2-3 sentences describing what the project does and its target users].
+
+GitHub org: `{{ORG}}` | Primary repo: `{{REPO}}`
+
+## Tech Stack
+
+- **Backend**: {{BACKEND_LANGS}} — [CUSTOMIZE: framework]
+- **Frontend**: {{FRONTEND}} — [CUSTOMIZE: component library, styling]
+- **Infra**: {{INFRA}}
+
+## Conventions
+
+- Every code change traces to a GitHub Issue: `Refs #N` (intermediate) or `Closes #N` (final)
+- Branch naming: `feat/#N-<slug>` or `fix/#N-<slug>`
+- [CUSTOMIZE: language-specific conventions — e.g., gofmt, ruff, pnpm]
+
+## Agents
+
+This project uses Claude Code agents defined in `.claude/base/agents/`. When suggesting code,
+follow the same conventions the agents enforce (see CLAUDE.md).
+
+## Do Not
+
+- Commit secrets or PII
+- Push directly to `main`
+- Use the wrong package manager ({{JS_PM}} for JS, {{PYTHON_PM}} for Python)

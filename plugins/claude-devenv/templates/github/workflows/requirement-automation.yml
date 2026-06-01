@@ -1,0 +1,181 @@
+name: Requirement Lifecycle Automation
+
+# Automates comments and label transitions for the req:* lifecycle.
+# Each job fires when a specific lifecycle label is applied.
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+
+  pending-review:
+    if: github.event.label.name == 'req:pending-review'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v1
+        id: token
+        with:
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+      - uses: actions/github-script@v7
+        with:
+          github-token: ${{ steps.token.outputs.token }}
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: context.payload.issue.number,
+              body: [
+                '## Requirement Pending Review',
+                '',
+                '**@{{OWNER}}** — new requirement ready for your approval.',
+                '',
+                '### Review checklist',
+                '- [ ] User story is clear and well-scoped',
+                '- [ ] Acceptance criteria are verifiable',
+                '- [ ] Examples/scenarios are concrete',
+                '- [ ] Priority and persona are correctly set',
+                '- [ ] No overlap with existing issues',
+                '',
+                '### Actions',
+                '- Add `req:approved` to enter the spec-driven pipeline',
+                '- Add `req:rejected` to close (comment why first)',
+                '',
+                '> *Requirement intake pipeline*',
+              ].join('\n'),
+            });
+
+  approved:
+    if: github.event.label.name == 'req:approved'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v1
+        id: token
+        with:
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+      - uses: actions/github-script@v7
+        with:
+          github-token: ${{ steps.token.outputs.token }}
+          script: |
+            const issue = context.payload.issue;
+            const labels = issue.labels.map(l => l.name);
+            for (const label of ['needs:triage', 'req:pending-review']) {
+              if (labels.includes(label)) {
+                try {
+                  await github.rest.issues.removeLabel({
+                    owner: context.repo.owner, repo: context.repo.repo,
+                    issue_number: issue.number, name: label,
+                  });
+                } catch {}
+              }
+            }
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: issue.number, labels: ['planned'],
+            });
+            await github.rest.issues.createComment({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: issue.number,
+              body: [
+                '## Requirement Approved',
+                '',
+                'Entering the spec-driven pipeline.',
+                '',
+                '### Next steps',
+                '1. Run `/spec` to author the spec',
+                '2. Add label `req:in-spec` when the spec PR is open',
+                '3. Run `/generate` after spec merges to scaffold stubs',
+                '',
+                '### Pipeline',
+                '`req:approved → req:in-spec → req:in-dev → req:in-qa → req:done`',
+              ].join('\n'),
+            });
+
+  rejected:
+    if: github.event.label.name == 'req:rejected'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v1
+        id: token
+        with:
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+      - uses: actions/github-script@v7
+        with:
+          github-token: ${{ steps.token.outputs.token }}
+          script: |
+            const n = context.payload.issue.number;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: n,
+              body: '## Requirement Rejected\n\nThis requirement will not enter the pipeline at this time.\n\n> *Rejected by @{{OWNER}}*',
+            });
+            await github.rest.issues.update({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: n, state: 'closed', state_reason: 'not_planned',
+            });
+
+  in-dev:
+    if: github.event.label.name == 'req:in-dev'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v1
+        id: token
+        with:
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+      - uses: actions/github-script@v7
+        with:
+          github-token: ${{ steps.token.outputs.token }}
+          script: |
+            const issue = context.payload.issue;
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: issue.number, labels: ['in-progress'],
+            });
+            await github.rest.issues.createComment({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: issue.number,
+              body: [
+                '## Implementation Started',
+                '',
+                '### Agent instructions',
+                `1. Run \`/start ${issue.number}\` to begin`,
+                `2. All commits: \`Refs #${issue.number}\``,
+                `3. Final commit: \`Closes #${issue.number}\``,
+                '4. Add `req:in-qa` when ready for review',
+              ].join('\n'),
+            });
+
+  done:
+    if: github.event.label.name == 'req:done'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v1
+        id: token
+        with:
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+      - uses: actions/github-script@v7
+        with:
+          github-token: ${{ steps.token.outputs.token }}
+          script: |
+            const n = context.payload.issue.number;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: n,
+              body: '## Delivered\n\nPromoted to production.\n\n> *Autonomous development pipeline*',
+            });
+            await github.rest.issues.update({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: n, state: 'closed', state_reason: 'completed',
+            });

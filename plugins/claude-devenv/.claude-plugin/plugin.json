@@ -1,0 +1,15 @@
+{
+  "name": "claude-devenv",
+  "version": "1.0.0",
+  "description": "Agentic dev environment: specialist agents, enforcement hooks, SDLC commands, GitHub workflows, and unified project board — setup and lifecycle management.",
+  "author": {
+    "name": "re9-ai"
+  },
+  "keywords": [
+    "agents",
+    "sdlc",
+    "devex",
+    "github",
+    "project-board"
+  ]
+}

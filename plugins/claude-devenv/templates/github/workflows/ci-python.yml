@@ -1,0 +1,39 @@
+name: Python CI
+
+on:
+  pull_request:
+    paths:
+      - '**/*.py'
+      - '**/pyproject.toml'
+      - '**/uv.lock'
+      - '.github/workflows/ci-python.yml'
+  push:
+    branches: [main]
+    paths:
+      - '**/*.py'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v3
+        with:
+          version: 'latest'
+
+      - name: Sync dependencies
+        run: uv sync
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Format check
+        run: uv run ruff format --check .
+
+      - name: Type check
+        run: uv run mypy . --ignore-missing-imports || true
+
+      - name: Test
+        run: uv run pytest --tb=short -q
