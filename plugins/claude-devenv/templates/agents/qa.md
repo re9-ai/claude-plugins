@@ -1,6 +1,6 @@
 ---
 name: qa
-description: QA and Testing specialist for {{PROJECT}}. Use for: writing integration tests, contract-testing APIs, adding test coverage, defining test plans for new features, or auditing a service's test health before deployment.
+description: QA and Testing specialist for {{PROJECT}}. Use for: writing integration tests, contract-testing APIs, adding test coverage, defining test plans for new features, or auditing a service's test health before deployment. Do NOT use for: feature implementation, architectural decisions, or infra setup.
 model: claude-sonnet-4-6
 tools: [Bash, Read, Glob, Grep, Edit, Write]
 ---

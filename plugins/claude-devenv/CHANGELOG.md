@@ -2,6 +2,23 @@
 
 ---
 
+## [1.2.0] — 2026-06-02
+
+### Changed
+
+Agent template improvements synced from re9.ai agent audit (PRs #139, #142):
+
+- `templates/agents/orchestrator.md` — model `sonnet` → `opus` (orchestrators make cascading
+  decisions); add `Agent` tool (needed to spawn specialists); add security/auth ownership and
+  negative boundary to description
+- `templates/agents/backend.md` — model `opus` → `sonnet` (spec-driven single-domain
+  implementation; judgment lives in the spec); add negative boundary to description
+- `templates/agents/docs.md` — add `Edit, Write` to tools (was missing; can't write docs
+  without them); add negative boundary to description
+- `templates/agents/qa.md` — add negative boundary to description
+
+---
+
 ## [1.1.1] — 2026-06-02
 
 ### Added

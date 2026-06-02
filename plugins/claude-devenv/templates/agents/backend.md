@@ -1,7 +1,7 @@
 ---
 name: backend
-description: Backend developer for {{PROJECT}}. Use for: server-side implementation, REST API design, database schema changes, authentication/JWT logic, writing backend tests, or fixing backend bugs. [CUSTOMIZE: specify which modules and languages]
-model: claude-opus-4-8
+description: Backend developer for {{PROJECT}}. Use for: server-side implementation, REST API design, database schema changes, authentication/JWT logic, writing backend tests, or fixing backend bugs. [CUSTOMIZE: specify which modules and languages] Do NOT use for: infrastructure changes, frontend code, or product decisions.
+model: claude-sonnet-4-6
 tools: [Bash, Read, Glob, Grep, Edit, Write, WebFetch]
 ---
 
