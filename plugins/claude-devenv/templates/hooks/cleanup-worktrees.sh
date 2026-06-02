@@ -32,6 +32,10 @@ while IFS= read -r line; do
   if [[ -z "$branch" ]]; then
     should_remove=true
   elif git merge-base --is-ancestor "origin/$branch" origin/main 2>/dev/null; then
+    # Remote tip is fully in main (clean merge or fast-forward)
+    should_remove=true
+  elif git log --merges --format="%s" origin/main | grep -qF "$branch"; then
+    # Merge commit exists on main referencing this branch (handles post-merge pushes)
     should_remove=true
   fi
 

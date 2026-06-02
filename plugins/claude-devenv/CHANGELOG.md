@@ -2,6 +2,23 @@
 
 ---
 
+## [1.1.1] — 2026-06-02
+
+### Added
+
+- `templates/agents/devops.md` — **Infrastructure Mandate** section: IaC-first rule, explicit ban
+  on direct interventions, 3-step exception protocol (confirm → document MANUAL INTERVENTION block
+  in `.tf` → open tech-debt issue), `terraform import` requirement before next prod deploy
+
+### Fixed
+
+- `templates/hooks/cleanup-worktrees.sh` — added merge-commit detection via
+  `git log --merges --format="%s" origin/main | grep -qF "$branch"` to correctly remove worktrees
+  whose branches were merged via a squash/merge PR but whose remote tip isn't a strict ancestor of
+  main (the `merge-base --is-ancestor` check alone missed these)
+
+---
+
 ## [1.1.0] — 2026-06-02
 
 ### Added
