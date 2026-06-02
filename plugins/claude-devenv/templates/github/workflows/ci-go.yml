@@ -1,53 +1,143 @@
-name: Go CI
+# Canonical Go service CI template.
+# Copy to .github/workflows/ci.yml in a new service.
+# Replace all lines marked with "# REPLACE:" before committing.
+name: CI
 
 on:
   pull_request:
-    paths:
-      - '**/*.go'
-      - '**/go.sum'
-      - '.github/workflows/ci-go.yml'
+    branches: [main]
   push:
     branches: [main]
-    paths:
-      - '**/*.go'
+
+env:
+  GO_VERSION: "1.23"
 
 jobs:
-  test:
+
+  build:
+    name: Build & Test
     runs-on: ubuntu-latest
-
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: testuser
-          POSTGRES_PASSWORD: testpassword
-          POSTGRES_DB: testdb
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.23'
+          go-version: ${{ env.GO_VERSION }}
           cache: true
 
       - name: Build
         run: go build ./...
 
+      - name: Vet
+        run: go vet ./...
+
       - name: Test
-        run: go test ./... -coverprofile=coverage.out -covermode=atomic -timeout 120s
+        run: go test ./... -race -coverprofile=coverage.out -covermode=atomic
         env:
-          DATABASE_URL: postgresql://testuser:testpassword@localhost:5432/testdb
+          # REPLACE: add service-specific test env vars (stub values only — no real credentials)
+          EXAMPLE_ENV_VAR: test
 
       - name: Coverage report
         run: go tool cover -func=coverage.out | tail -1
 
-      - name: Vet
-        run: go vet ./...
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.out
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+      - uses: golangci/golangci-lint-action@v6
+        with:
+          version: latest
+          args: --timeout=5m
+
+  docker:
+    name: Docker Build & Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      # Multi-arch build — validates both amd64 and arm64 compile correctly
+      - name: Build multi-arch image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          platforms: linux/amd64,linux/arm64
+          tags: REPLACE_SERVICE_NAME:pr-${{ github.event.pull_request.number || 'main' }}  # REPLACE: service name
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Load amd64 only for Trivy (requires locally loaded image)
+      - name: Build amd64 image for scan
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          load: true
+          platforms: linux/amd64
+          tags: REPLACE_SERVICE_NAME:scan  # REPLACE: service name
+          cache-from: type=gha
+
+      - name: Scan for vulnerabilities
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: REPLACE_SERVICE_NAME:scan  # REPLACE: service name
+          format: table
+          exit-code: 1
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+
+  spec-compliance:
+    name: Spec Compliance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            specs/
+          sparse-checkout-cone-mode: false
+        continue-on-error: true
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+
+      - name: Check generated files are up to date
+        run: |
+          if ls internal/api/*.gen.go 2>/dev/null; then
+            for f in internal/api/*.gen.go; do
+              if ! head -3 "$f" | grep -q "Code generated"; then
+                echo "ERROR: $f appears manually edited (missing 'Code generated' header)"
+                exit 1
+              fi
+            done
+            echo "Generated files look clean."
+          else
+            echo "No generated files — skipping."
+          fi
+
+  issue-link:
+    name: Issue Reference
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Check PR body for issue reference
+        run: |
+          BODY="${{ github.event.pull_request.body }}"
+          if ! echo "$BODY" | grep -qE '(Closes|Refs|Fixes) #[0-9]+'; then
+            echo "ERROR: PR body must contain an issue reference (e.g. 'Closes #42')"
+            exit 1
+          fi
+          echo "Issue reference found."

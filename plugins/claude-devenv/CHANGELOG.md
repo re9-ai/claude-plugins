@@ -1,5 +1,28 @@
 # Changelog — claude-devenv
 
+---
+
+## [1.1.0] — 2026-06-02
+
+### Added
+
+- `templates/hooks/cleanup-worktrees.sh` — auto-removes merged parallel worktrees on the `Stop`
+  event; derived REPO_ROOT and WORKTREES_DIR dynamically so the hook works from any location
+- `templates/commands/new-service.md` — scaffold a new microservice with the correct Dockerfile
+  pattern, CI template copy, and uv/go/node setup (was missing from 1.0.0)
+- `hooks-settings.json` — `Stop` event entry for `cleanup-worktrees.sh`
+
+### Changed
+
+- `templates/agents/devops.md` — expanded with: ARM64-ready Dockerfile patterns for Go/Python/Node,
+  multi-arch CI requirements, observability standards (health endpoint, Prometheus, OTLP), SLO
+  table template, full incident response protocol, Trivy scanning requirement
+- `templates/github/workflows/ci-go.yml` — full rewrite: added `lint` job (golangci-lint), `docker`
+  job with multi-arch build (`linux/amd64,linux/arm64`) + QEMU + Buildx + Trivy vulnerability scan,
+  `spec-compliance` job (validates generated files), `issue-link` job (PR body must reference issue)
+- `templates/github/workflows/ci-python.yml` — full rewrite: added `docker` job with multi-arch
+  build + Trivy scan, `issue-link` job; uses `astral-sh/setup-uv@v4` with cache enabled
+
 All notable changes to this plugin are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 

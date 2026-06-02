@@ -21,6 +21,13 @@
         ]
       }
     ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash .claude/base/hooks/cleanup-worktrees.sh" }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Write",

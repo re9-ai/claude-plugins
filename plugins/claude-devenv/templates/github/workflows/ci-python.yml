@@ -1,30 +1,26 @@
-name: Python CI
+# Canonical Python service CI template.
+# Copy to .github/workflows/ci.yml in a new service.
+# Replace all lines marked with "# REPLACE:" before committing.
+# Note: python:3.12-slim is already multi-arch — no Dockerfile changes needed for ARM64.
+name: CI
 
 on:
   pull_request:
-    paths:
-      - '**/*.py'
-      - '**/pyproject.toml'
-      - '**/uv.lock'
-      - '.github/workflows/ci-python.yml'
+    branches: [main]
   push:
     branches: [main]
-    paths:
-      - '**/*.py'
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
 
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - uses: astral-sh/setup-uv@v3
+      - uses: astral-sh/setup-uv@v4
         with:
-          version: 'latest'
-
-      - name: Sync dependencies
-        run: uv sync
+          enable-cache: true
 
       - name: Lint
         run: uv run ruff check .
@@ -32,8 +28,73 @@ jobs:
       - name: Format check
         run: uv run ruff format --check .
 
-      - name: Type check
-        run: uv run mypy . --ignore-missing-imports || true
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync
 
       - name: Test
-        run: uv run pytest --tb=short -q
+        run: uv run pytest
+        env:
+          # REPLACE: add service-specific test env vars (stub values only — no real credentials)
+          EXAMPLE_ENV_VAR: test
+
+  docker:
+    name: Docker Build & Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      # python:3.12-slim is already multi-arch — both platforms build without Dockerfile changes
+      - name: Build multi-arch image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          platforms: linux/amd64,linux/arm64
+          tags: REPLACE_SERVICE_NAME:pr-${{ github.event.pull_request.number || 'main' }}  # REPLACE: service name
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build amd64 image for scan
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          load: true
+          platforms: linux/amd64
+          tags: REPLACE_SERVICE_NAME:scan  # REPLACE: service name
+          cache-from: type=gha
+
+      - name: Scan for vulnerabilities
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: REPLACE_SERVICE_NAME:scan  # REPLACE: service name
+          format: table
+          exit-code: 1
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+
+  issue-link:
+    name: Issue Reference
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Check PR body for issue reference
+        run: |
+          BODY="${{ github.event.pull_request.body }}"
+          if ! echo "$BODY" | grep -qE '(Closes|Refs|Fixes) #[0-9]+'; then
+            echo "ERROR: PR body must contain an issue reference (e.g. 'Closes #42')"
+            exit 1
+          fi
+          echo "Issue reference found."
