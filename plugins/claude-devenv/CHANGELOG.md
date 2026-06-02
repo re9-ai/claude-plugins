@@ -2,6 +2,22 @@
 
 ---
 
+## [1.3.0] — 2026-06-02
+
+### Added
+
+- `templates/commands/iac-audit.md` — detects IaC drift: diffs live cloud resources against
+  Terraform state, writes `docs/infra/manual-resources.md`, opens GitHub Issues for
+  untracked resources; designed to run weekly and before every production deployment
+- `templates/commands/debt-sweep.md` — audits `# MANUAL INTERVENTION` blocks across all IaC
+  files, cross-references with GitHub Issues, flags overdue entries, upserts the
+  MANUAL INTERVENTION Log section in `docs/infra/manual-resources.md`
+
+Both skills produce `docs/infra/manual-resources.md` as a persistent artifact that all
+agents load at session start, eliminating per-session re-derivation of manual infra state.
+
+---
+
 ## [1.2.0] — 2026-06-02
 
 ### Changed
