@@ -2,6 +2,20 @@
 
 This file provides guidance to Claude Code when working in this repository.
 
+## Process — Non-negotiable
+
+**No direct push to main. No commit without a GitHub Issue.**
+
+Every change, no matter how small:
+1. `gh issue create` (or `/plan`) — get an issue number
+2. `git checkout -b feat/#N-slug` or `fix/#N-slug`
+3. Commit with `Refs #N` (intermediate) or `Closes #N` (final)
+4. `gh pr create` → merge via GitHub
+
+Hooks **block** (not warn) on violations — the push or commit will be rejected.
+
+---
+
 ## What Is {{PROJECT}}
 
 [CUSTOMIZE: 2-3 sentences on what the project does and who it's for]

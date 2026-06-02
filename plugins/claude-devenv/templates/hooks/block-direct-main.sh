@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Blocks force-push to main; warns on direct push to main.
+# Blocks all direct pushes to main/master — force push and direct push alike.
 set -uo pipefail
 input=$(cat)
 command=$(echo "$input" | jq -r '.tool_input.command // ""' 2>/dev/null || echo "")
@@ -9,6 +9,7 @@ if echo "$command" | grep -qE "git push.*--force.*(main|master)|git push.*(main|
   exit 2
 fi
 if echo "$command" | grep -qE "git push (origin )?(main|master)|git push.*:(main|master)"; then
-  echo '{"decision":"warn","reason":"Pushing directly to main/master bypasses PR review. Use a feature branch and PR instead."}' >&2
+  echo '{"decision":"block","reason":"Direct push to main/master is forbidden. Create a branch (feat/#N-slug or fix/#N-slug), open a PR, and merge via GitHub."}' >&2
+  exit 2
 fi
 exit 0

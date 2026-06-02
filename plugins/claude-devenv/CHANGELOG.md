@@ -2,6 +2,19 @@
 
 ---
 
+## [1.3.1] — 2026-06-02
+
+### Changed
+
+- `templates/hooks/block-direct-main.sh` — direct push to main/master now returns
+  `decision:block` (exit 2) instead of `decision:warn`; force push was already blocked
+- `templates/hooks/require-issue-ref.sh` — commits without `Refs #N` or `Closes #N`
+  now return `decision:block` (exit 2) instead of `decision:warn`
+- `templates/root/CLAUDE.md.template` — "Process — Non-negotiable" section added at the
+  top: 4-step rule (issue → branch → commit with `#N` → PR), states hooks block not warn
+
+---
+
 ## [1.3.0] — 2026-06-02
 
 ### Added
