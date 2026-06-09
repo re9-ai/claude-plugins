@@ -1,15 +1,17 @@
 {
-  "name": "claude-devenv",
-  "version": "1.3.1",
-  "description": "Agentic dev environment: specialist agents, enforcement hooks, SDLC commands, GitHub workflows, and unified project board — setup and lifecycle management.",
+  "name": "claude-startup",
+  "version": "2.0.0",
+  "description": "Full agentic startup OS: specialist agents for Product, Business, and Operations — enforcement hooks, SDLC commands, business-first workflow, GitHub automation.",
   "author": {
     "name": "re9-ai"
   },
   "keywords": [
     "agents",
     "sdlc",
+    "business",
+    "operations",
+    "startup",
     "devex",
-    "github",
-    "project-board"
+    "github"
   ]
 }
