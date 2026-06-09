@@ -1,0 +1,49 @@
+# CLAUDE.md — {{PROJECT}}-business
+
+> Instructions for Claude Code operating in this repository.
+
+## What this repository is
+
+Business operations for {{PROJECT}} — strategy, market, metrics, growth, pricing.
+No product code lives here.
+
+Source of truth: this repository
+Technical source of truth: {{PRODUCT_REPO}} (specs, ADRs, code)
+Bridge between them: strategy/biz-brief.md
+
+## Repository structure
+
+  {{PROJECT}}-business/
+  ├── CLAUDE.md
+  ├── AGENTS.md
+  ├── CONSTITUTION.md
+  ├── strategy/
+  │   ├── biz-brief.md       ← THE bridge to SDLC
+  │   ├── command-center.md
+  │   ├── phase-context.md
+  │   ├── okrs.md
+  │   └── roadmap.md
+  ├── market/
+  │   ├── customer-insights.md
+  │   ├── personas.md
+  │   └── competitive-landscape.md
+  ├── financial/
+  │   ├── biz-dashboard.md
+  │   ├── pricing-spec.md
+  │   └── unit-economics.md
+  ├── delivery/
+  │   └── content-queue.md
+  └── decisions/
+      └── BDR-NNN-slug.md
+
+## The biz-brief rule
+
+strategy/biz-brief.md is the only bridge to {{PRODUCT_REPO}}.
+sandy-pm reads it before creating any technical spec.
+/conduct reads it at every execution (Step 0).
+No issue enters as P0/P1 without entry in biz-brief approved by {{OWNER}}.
+One P0 at a time.
+
+## Commit convention
+
+  biz(scope): description    Refs #N

@@ -1,0 +1,52 @@
+# AGENTS.md — {{PROJECT}}-business
+
+Universal context for all AI agents operating in this repository.
+
+This repository: business operations — strategy, market, metrics, growth, pricing.
+Product repo: {{PRODUCT_REPO}}
+Bridge: strategy/biz-brief.md
+
+## Operational mandate — system law
+
+1. No work exists without an issue.
+2. No issue exists without a strategic parent: task → story → epic → OKR.
+3. Work outside strategy triggers an immediate alert — {{OWNER}} decides what to do.
+4. {{OWNER}} is the only human in the loop.
+5. One P0 at a time.
+6. Every agent cycle ends with a next-action recommendation in command-center.md.
+
+## Strategic chain
+
+OKR → Epic → Story → Task → Work
+Every level must have the parent above it explicit. No parent = alert.
+
+## Verification before any action
+
+Three questions:
+1. Which Story does this action advance?
+2. Which Epic does that Story belong to?
+3. Which OKR/KR does that Epic advance?
+
+All clear → proceed with "Part of: #N | OKR: O?-KR?.?"
+Any "none" → Strategic Alert Protocol (see {{BIZ_CEO_NAME}} agent definition)
+
+## Non-negotiable principles
+
+P-01 through P-10: see CONSTITUTION.md
+
+## Agents and artifacts
+
+[CUSTOMIZE: paste agent roster with scopes and canonical artifacts]
+
+## Cross-domain handoffs
+
+Business → Product: strategy/biz-brief.md
+Product → Business: delivery/YYYY/NNN-slug.md (written by docs agent)
+Operations → Business: ops-repo/status/infra-cost-YYYY-MM.md
+Rule: never direct communication between domain agents. Always via versioned artifact.
+
+## Escalation to {{OWNER}}
+
+Immediate: [CUSTOMIZE: threshold list]
+Next cycle: [CUSTOMIZE: threshold list]
+Format: [ESCALATE] agent → {{OWNER}} / context / decision needed / impact / recommendation

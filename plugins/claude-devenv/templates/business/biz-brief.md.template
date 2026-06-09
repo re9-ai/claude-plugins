@@ -1,0 +1,45 @@
+# Biz-Brief — {{PROJECT}}
+
+> Business ↔ SDLC bridge. Read by /conduct (Step 0) and sandy-pm before any technical spec.
+> Updated by: {{BIZ_CEO_NAME}} (decisions), market-validator (market insights), biz-metrics (alerts).
+
+## Current business context
+
+{{PROJECT}} is [CUSTOMIZE: 2-3 sentences on what the product does and who it serves].
+
+Current phase: Phase 0 → Phase 1
+Phase 0 exit criterion: [CUSTOMIZE]
+Phase 1 entry criterion: [CUSTOMIZE]
+
+## P0 / P1 Priorities
+
+> Rule: one P0 at a time. No issue enters as P0/P1 without {{OWNER}} approval.
+
+| Priority | Issue | Hypothesis / Decision | OKR |
+|---|---|---|---|
+| P0 | (TBD) | [CUSTOMIZE: first P0] | O?-KR?.? |
+
+## What NOT to do now
+
+[CUSTOMIZE: list 3-5 things explicitly out of scope for current phase]
+
+## P-tech — Accepted technical initiatives
+
+> Tech initiatives originated by engineering and validated by {{BIZ_CEO_NAME}}.
+
+| Priority | Item | Type | Impact | OKR | Status |
+|---|---|---|---|---|---|
+| (empty — awaiting first evaluations) | | | | | |
+
+## Current phase — workspace context
+
+> Read by: caio-devops, sandy-pm before infra and scope decisions.
+
+Phase 0 → Phase 1 (Hypothesis → PMF)
+
+| Implication | Decision |
+|---|---|
+| Prod infra | [CUSTOMIZE: cost ceiling, HA policy, instance type] |
+| Prod SLA | [CUSTOMIZE: best effort or defined SLA] |
+| What NOT to do | [CUSTOMIZE: multi-AZ, auto-scaling, etc.] |
+| Gate to Phase 1 | [CUSTOMIZE: measurable criteria] |
