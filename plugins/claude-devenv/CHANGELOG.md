@@ -2,6 +2,39 @@
 
 ---
 
+## [2.0.0] — 2026-06-09
+
+### Added — Full startup OS (Business + Operations + Product)
+
+BUSINESS DOMAIN
+- 5 new agent templates: biz-ceo, biz-market, biz-growth, biz-metrics, biz-pricing
+- 4 artifact templates: biz-brief, CONSTITUTION, CLAUDE.md, AGENTS.md for business repo
+- /biz:conduct command: unified status board reading Business + SDLC + Ops
+- /dev:setup now creates business repo with full agent setup on intake
+
+COMMANDS — prefix namespacing
+- All SDLC commands renamed with sdlc: prefix
+- All ops commands renamed with ops: prefix
+- Plugin management commands use dev: prefix
+- New: biz:conduct covering all three domains
+
+GITHUB ENFORCEMENT
+- New: tech:initiative issue template with business justification fields
+- New: labels tech:debt, tech:cost, tech:productivity, tech:enabler, tech:initiative
+- New: labels biz:pending-eval, biz:accepted, biz:rejected, missing-biz-context
+- Upgraded: req:approved now validates Business Context (Story + OKR) before allowing transition
+- New: cross-repo-notify workflow notifies business issues when product issues close
+
+PLUGIN
+- Renamed: claude-devenv → claude-startup
+- Skills renamed: setup-devenv → dev:setup, update-devenv → dev:update
+
+### Changed
+- CLAUDE.md.template: includes business domain in workspace structure table
+- AGENTS.md.template: includes business domain handoffs section
+
+---
+
 ## [1.3.1] — 2026-06-02
 
 ### Changed
