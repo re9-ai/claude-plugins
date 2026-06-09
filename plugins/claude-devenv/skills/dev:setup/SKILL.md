@@ -43,6 +43,19 @@ Ask conversationally — not as a form. Collect:
   - External tester workflow (`ext:*` labels, kickoff automation)? yes/no
   - Unified project board (GitHub Projects v2, synced to labels)? yes/no
 
+BUSINESS DOMAIN (new in v2.0)
+- Business repo name: {{PROJECT}}-business (or custom)
+- Revenue model: take-rate / subscription / marketplace / services / other
+- Primary distribution channel: WhatsApp / Web / mobile / email / other
+- Operational margin target (%): [default: 75]
+- Gross margin target (%): [default: 80]
+- Margin alert threshold (%): [default: 70]
+- Escalation threshold (financial): [default: $1000 / R$5000]
+- Business output language: en / pt-BR / es / other
+- CEO agent name: [default: ceo-agent]
+- Churn alert threshold: [default: 1 client/week]
+- Create business repo now? yes / no
+
 Confirm the summary with the user before writing any files.
 
 ---
@@ -63,6 +76,19 @@ Create `.claude/base/agents/`. For each selected role, copy the template from
 - `{{PYTHON_PM}}` → Python package manager
 
 Fill `[CUSTOMIZE]` sections based on the collected stack info.
+
+IF business repo requested:
+Create {{BIZ_REPO}}/.claude/agents/ with business templates:
+  biz-ceo.md (from biz-ceo.md template)
+  biz-market.md (from biz-market.md template)
+  biz-growth.md (from biz-growth.md template)
+  biz-metrics.md (from biz-metrics.md template)
+  biz-pricing.md (from biz-pricing.md template)
+Substitute all {{VARIABLES}} with collected values.
+Create {{BIZ_REPO}}/strategy/biz-brief.md from biz-brief.md.template
+Create {{BIZ_REPO}}/CLAUDE.md from business/CLAUDE.md.template
+Create {{BIZ_REPO}}/AGENTS.md from business/AGENTS.md.template
+Create {{BIZ_REPO}}/CONSTITUTION.md from business/CONSTITUTION.md.template
 
 | Role | Template | Include when |
 |---|---|---|
@@ -119,7 +145,7 @@ Substitute `{{PROJECT}}`, `{{ORG}}`, `{{REPO}}`, `{{OWNER}}` throughout.
 
 Create `.claude/local/agents/.gitkeep` and `.claude/local/commands/.gitkeep`.
 
-These directories are project-specific and are never modified by `/update-devenv`.
+These directories are project-specific and are never modified by `/dev:update`.
 
 ---
 
@@ -169,6 +195,10 @@ Create from `${CLAUDE_PLUGIN_ROOT}/templates/root/`:
   custom commands list
 - `AGENTS.md` — from `AGENTS.md.template`; substitute project vars
 - `renovate.json` — copy verbatim; update `ignorePaths` if project has non-standard ignored dirs
+
+IF business repo requested:
+Update CLAUDE.md workspace root to include business domain in repo table.
+Update .code-workspace to include {{BIZ_REPO}} as "business — {{BIZ_REPO}}" folder.
 
 ---
 
@@ -242,9 +272,18 @@ Create `.claude/devenv.json`:
 [✓ Project board provisioned — IDs stored in repo vars]
 ✓ .claude/devenv.json     — v<VERSION> recorded
 
+[if business repo created]
+✓ {{BIZ_REPO}}/.claude/agents/   — 5 business agents
+✓ {{BIZ_REPO}}/strategy/          — biz-brief, command-center (empty)
+✓ {{BIZ_REPO}}/CLAUDE.md, AGENTS.md, CONSTITUTION.md
+
 Next steps:
 1. Fill [CUSTOMIZE] sections in .claude/base/agents/
 2. Add other repos to .github/label-sync-repos.txt if using label sync across multiple repos
 3. Commit everything: git add -A && git commit -m "chore: initialize claude-devenv v<VERSION>"
 4. Run /plan to create your first issue
+[if business repo created]
+5. Fill [CUSTOMIZE] sections in {{BIZ_REPO}}/CONSTITUTION.md
+6. Add first P0 to {{BIZ_REPO}}/strategy/biz-brief.md
+7. Run /biz:conduct to see the first unified status board
 ```

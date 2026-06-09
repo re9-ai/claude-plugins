@@ -12,9 +12,9 @@ the managed paths.
 
    If NOT found:
    > "This project hasn't been set up with claude-devenv yet.
-   > Run `/setup-devenv` to initialize — or should I start that now? (yes/no)"
+   > Run `/dev:setup` to initialize — or should I start that now? (yes/no)"
 
-   If yes → run the `/setup-devenv` flow inline, then stop (no update needed on a fresh setup).
+   If yes → run the `/dev:setup` flow inline, then stop (no update needed on a fresh setup).
    If no → stop here.
 
 2. Read current state:
